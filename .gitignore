@@ -1,0 +1,9 @@
+node_modules
+.output
+.wxt
+e2e/out
+*.log
+.env*
+e2e/shots
+# Design files, kept on this computer only.
+docs/mascot

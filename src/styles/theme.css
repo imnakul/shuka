@@ -1,0 +1,210 @@
+@import "tailwindcss" source("../");
+
+/* Shuka moves less when the system asks for it, or when the user asks in Settings. */
+@custom-variant calm {
+  @media (prefers-reduced-motion: reduce) { @slot; }
+  &:where([data-calm] *) { @slot; }
+}
+
+/* Sizes are in px on purpose: on a web page, rem would follow that page's own root size. */
+@theme {
+  --color-*: initial;
+  --color-ink: #19392e;
+  --color-ink-hover: #285641;
+  --color-ink-press: #102b21;
+  --color-muted: #536b60;
+  --color-paper: #fafcf5;
+  --color-surface: #ffffff;
+  --color-sprout: #d0efb1;
+  --color-leaf: #b3d89c;
+  --color-active: #50835c;
+  --color-scroll: #6f9c78;
+  --color-line: #19392e1f;
+  --color-field: #19392e0a;
+  --color-off: #e2e8df;
+  --color-off-ink: #5f6b64;
+  --color-alert: #a8421a;
+
+  --font-display: "Shuka Display", "Quicksand", ui-rounded, system-ui, sans-serif;
+  --font-reading: "Shuka Reading", "Plus Jakarta Sans", system-ui, sans-serif;
+  --default-font-family: var(--font-reading);
+
+  --spacing: 4px;
+  --radius-*: initial;
+  --radius-panel: 28px;
+  --radius-card: 16px;
+  --radius-control: 24px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-lift: 0 10px 26px #19392e17, 0 2px 5px #19392e09;
+
+  --container-*: initial;
+  --container-bar: 340px;
+  --container-panel: 400px;
+  --container-page: 640px;
+  --container-wide: 1000px;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+@utility type-brand { font: 700 24px/30px var(--font-display); letter-spacing: -0.01em; }
+@utility type-title { font: 700 20px/26px var(--font-display); text-wrap: balance; }
+@utility type-action { font: 700 14px/20px var(--font-display); }
+@utility type-label { font: 600 14px/20px var(--font-display); }
+@utility type-reply { font: 450 15px/23px var(--font-reading); word-spacing: 0.06em; text-wrap: pretty; }
+@utility type-message { font: 500 15px/23px var(--font-reading); word-spacing: 0.06em; }
+@utility type-input { font: 450 14px/20px var(--font-reading); word-spacing: 0.06em; }
+@utility type-note { font: 500 13px/19px var(--font-reading); word-spacing: 0.06em; }
+
+/* Dew: light, nearly solid glass. */
+@utility dew {
+  background: linear-gradient(128deg, #fffffffa, #f0fae6ed);
+  border: 1px solid var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(18px);
+  color: var(--color-ink);
+}
+
+/* Keeps room for the scrollbar, so nothing moves when it comes or goes. */
+@utility steady { scrollbar-gutter: stable; }
+
+/* Panels never grow past the window, whatever the zoom. % leaves the scrollbar out, vw would not. */
+@utility max-w-window { max-width: calc(100% - 40px); }
+@utility max-h-above-shuka { max-height: calc(100dvh - 112px); }
+
+/* A light edge so the dark tail and wing stay visible on dark pages. */
+@utility halo { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 6px #19392e2e); }
+
+/* Surfaces grow from what opened them. Set `transform-origin` where they are placed. */
+@utility pop {
+  transform-origin: var(--origin, center);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  @starting-style { opacity: 0; transform: scale(0.95); }
+  &[data-leaving] { opacity: 0; transform: scale(0.98); transition-duration: 110ms; pointer-events: none; }
+  &[data-instant] { transition: none; }
+}
+@utility rise {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(12px); }
+  &[data-leaving] { opacity: 0; transform: translateY(6px); transition-duration: 130ms; pointer-events: none; }
+}
+/* The browser's own dropdown, dressed in Dew: it keeps its keyboard, typing and screen reader support.
+   Browsers older than Chrome 135 show their plain list. */
+@utility dropdown {
+  appearance: none;
+  @supports (appearance: base-select) {
+    display: flex;
+    align-items: center;
+    &, &::picker(select) { appearance: base-select; }
+    &::picker-icon { display: none; }
+    &::picker(select) {
+      @apply dew rounded-control p-2;
+      margin-block: 8px;
+      max-block-size: 360px;
+      overflow-y: auto;
+      scroll-padding-block: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scroll) transparent;
+      overscroll-behavior: contain;
+      position-try-order: normal;
+      position-try-fallbacks: flip-block, --dropdown-short, --dropdown-short flip-block;
+      transform-origin: var(--origin, top);
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 110ms var(--ease-out), transform 110ms var(--ease-out), overlay 110ms allow-discrete, display 110ms allow-discrete;
+    }
+    &:open::picker(select) {
+      opacity: 1;
+      transform: none;
+      transition-duration: 160ms;
+      @starting-style { opacity: 0; transform: scale(0.95); }
+    }
+    &[data-instant]::picker(select) { transition: none; }
+
+    & option {
+      @apply type-input rounded-card px-3 text-ink;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-block-size: 40px;
+      cursor: pointer;
+      outline: none;
+      &:hover, &:focus { background: var(--color-field); }
+      &:checked { background: var(--color-sprout); }
+      &:disabled { color: var(--color-off-ink); cursor: default; }
+      &::checkmark {
+        content: "";
+        order: 1;
+        flex: none;
+        margin-inline-start: auto;
+        inline-size: 18px;
+        block-size: 18px;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 14L8.5 17.5L19 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+    }
+    &[data-instant] option:focus { outline: 2px solid var(--color-active); outline-offset: -2px; }
+
+    @media (prefers-reduced-motion: reduce) { &::picker(select) { transform: none !important; } }
+    [data-calm] &::picker(select) { transform: none !important; }
+  }
+}
+/* No room for the whole list above or below: it takes what there is and scrolls. */
+@position-try --dropdown-short { max-block-size: stretch; }
+
+@utility appear {
+  transition: opacity 200ms var(--ease-out);
+  @starting-style { opacity: 0; }
+}
+
+@layer base {
+  :host, html { color-scheme: light; -webkit-font-smoothing: antialiased; }
+  html { background: var(--color-paper); }
+  body { color: var(--color-ink); }
+  button, summary, label:has(input) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--color-active); outline-offset: 2px; }
+  ::selection { background: var(--color-sprout); }
+
+  /* The clear border keeps the bar slim while the area to grab stays 12px wide. */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { min-height: 40px; border: 3px solid transparent; border-radius: var(--radius-full); background: var(--color-scroll) content-box; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--color-active); }
+}
+
+@layer components {
+  .shuka { display: block; overflow: visible; }
+  .shuka-eyelid { opacity: 0; }
+  .shuka[data-blink] .shuka-eyelid { opacity: 1; }
+  .shuka[data-blink] .shuka-pupil { opacity: 0; }
+  .shuka-pupil, .shuka-crest, .shuka-wing, .shuka-feet { transition: transform 200ms var(--ease-out); }
+  .shuka-crest { transform-origin: 56px 14px; }
+  .shuka[data-mood="thinking"] .shuka-pupil { transform: translateY(-1.6px); }
+  .shuka[data-mood="thinking"] .shuka-crest { animation: shuka-crest 1.4s var(--ease-in-out) infinite alternate; }
+  .shuka-beak-bottom { transform-origin: var(--hinge); }
+  .shuka[data-mood="talking"] .shuka-beak-bottom { animation: shuka-talk 190ms ease-in-out infinite alternate; }
+  .shuka-wing { transform-origin: 40px 42px; }
+  .shuka[data-mood="flying"] .shuka-wing { animation: shuka-flap 120ms ease-in-out infinite alternate; }
+  .shuka[data-mood="flying"] .shuka-feet { transform: translateY(-4px); }
+
+  @media (prefers-reduced-motion: reduce) { .shuka * { animation: none !important; transition: none !important; } }
+  [data-calm] .shuka * { animation: none !important; transition: none !important; }
+
+  @keyframes shuka-talk { from { transform: translateY(-5px); } to { transform: rotate(var(--open)) translateY(2px); } }
+  @keyframes shuka-crest { from { transform: none; } to { transform: rotate(-7deg) translateY(-1px); } }
+  @keyframes shuka-flap { from { transform: scaleY(1); } to { transform: translateY(-4px) scaleY(-0.75); } }
+}
+
+/* With less motion, things still fade but never move. */
+@media (prefers-reduced-motion: reduce) {
+  .pop, .rise { transform: none !important; }
+}
+[data-calm] :is(.pop, .rise) { transform: none !important; }
+
+@media print { :host { display: none !important; } }
