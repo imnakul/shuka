@@ -11,6 +11,7 @@ A calm browsing buddy (browser extension, Manifest V3). It explains, rewrites, r
 | Real-browser test (Edge, stand-in AI, screenshots in `e2e/shots/`) | `npm run build && npm run e2e` |
 | Film the movement frame by frame | `npm run e2e:motion` (after `e2e`, which clears the folder) |
 | Rebuild the parrot from its source drawings | `npm run art` |
+| Redraw the README pictures (after a build) | `npm run pictures` |
 
 Run `check` and `e2e` before calling a change done. Run `e2e:motion` and look at the strips after any motion change.
 

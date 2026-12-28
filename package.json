@@ -16,6 +16,7 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "postinstall": "wxt prepare",
     "art": "node scripts/art.mjs",
+    "pictures": "node scripts/pictures.mjs",
     "e2e:motion": "node e2e/motion.mjs"
   },
   "dependencies": {
@@ -42,5 +43,10 @@
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
     "wxt": "^0.21.5"
+  },
+  "homepage": "https://shuka.nakulsrivastava.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imnakul/shuka.git"
   }
 }
