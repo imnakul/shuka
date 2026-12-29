@@ -18,7 +18,7 @@ img{position:absolute;left:0;top:0;width:1280px;height:640px;object-fit:cover;ob
 h1{position:relative;font:700 92px/1 Q;letter-spacing:-.045em}p{position:relative;font:500 28px/1.4 J;color:#2f5344;margin-top:14px}
 svg{position:absolute;left:480px;bottom:48px;width:320px;height:320px;overflow:visible}.shuka-eyelid{opacity:0}</style>
 <img src="${uri("image/webp", "scripts/valley.webp")}">
-<h1>Shuka</h1><p>Your sakha on every page.</p><svg viewBox="0 0 128 128">${bird}</svg>`;
+<h1>Shuka</h1><p>A little bird. A smarter web.</p><svg viewBox="0 0 128 128">${bird}</svg>`;
 
 // As in e2e/run.mjs: a copy that already has every site, because the browser's own question can't be clicked here.
 const copy = mkdtempSync(join(tmpdir(), "shuka-pictures-"));

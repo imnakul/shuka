@@ -8,7 +8,7 @@ export default defineConfig({
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: {
     name: "Shuka",
-    description: "Your sakha on every page. A calm browsing buddy that runs on the AI plan you already have.",
+    description: "A little bird. A smarter web. Your AI companion for smarter browsing.",
     minimum_chrome_version: "116",
     permissions: ["activeTab", "scripting", "storage", "sidePanel"],
     // Asked for the first time you turn hari-runner on from Shuka. Its starter can do nothing else.

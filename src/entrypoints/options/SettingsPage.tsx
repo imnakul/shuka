@@ -65,7 +65,7 @@ export function SettingsPage(): JSX.Element {
         <Shuka size={80} pose="slightly-right" />
         <div>
           <h1 className="type-brand">Shuka</h1>
-          <p className="type-reply text-muted">Your sakha on every page.</p>
+          <p className="type-reply text-muted">A little bird. A smarter web.</p>
         </div>
       </header>
       {settings !== undefined && <Loaded settings={settings} change={change} />}
