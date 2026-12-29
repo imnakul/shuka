@@ -90,7 +90,7 @@ export async function openBrowser(extension, change) {
       gone: (selector) => until(`${selector} gone`, () => inShuka(`!root.querySelector(${JSON.stringify(selector)})`)),
       key: async (key, more = {}) => { await call("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, ...more }); await call("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, ...more }); },
       type: (text) => call("Input.insertText", { text }),
-      shot: async (path) => { const { data } = await call("Page.captureScreenshot", { format: "png" }); (await import("node:fs")).writeFileSync(path, Buffer.from(data, "base64")); },
+      shot: async (path) => { const { data } = await call("Page.captureScreenshot", path.endsWith(".jpg") ? { format: "jpeg", quality: 88 } : { format: "png" }); (await import("node:fs")).writeFileSync(path, Buffer.from(data, "base64")); },
     };
   };
   const close = async () => {

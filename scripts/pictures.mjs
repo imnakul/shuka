@@ -14,10 +14,10 @@ const hero = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Q;src:url(${uri("font/woff2", "public/fonts/quicksand-latin-wght-normal.woff2")});font-weight:300 700}
 @font-face{font-family:J;src:url(${uri("font/woff2", "public/fonts/plus-jakarta-sans-latin-wght-normal.woff2")});font-weight:200 800}
 *{margin:0;box-sizing:border-box}body{width:1280px;height:640px;overflow:hidden;position:relative;background:#f4f5dc;color:#19392e;text-align:center;padding-top:56px}
-img{position:absolute;left:0;bottom:-70px;width:1280px;height:460px;object-fit:cover;object-position:bottom}
+img{position:absolute;left:0;top:0;width:1280px;height:640px;object-fit:cover;object-position:bottom}
 h1{position:relative;font:700 92px/1 Q;letter-spacing:-.045em}p{position:relative;font:500 28px/1.4 J;color:#2f5344;margin-top:14px}
 svg{position:absolute;left:480px;bottom:48px;width:320px;height:320px;overflow:visible}.shuka-eyelid{opacity:0}</style>
-${["far", "mid", "near"].map((layer) => `<img src="${uri("image/svg+xml", `scripts/scene/${layer}.svg`)}">`).join("")}
+<img src="${uri("image/webp", "scripts/valley.webp")}">
 <h1>Shuka</h1><p>Your sakha on every page.</p><svg viewBox="0 0 128 128">${bird}</svg>`;
 
 // As in e2e/run.mjs: a copy that already has every site, because the browser's own question can't be clicked here.
@@ -37,7 +37,7 @@ try {
   await size(cover, 1280, 640, 1);
   await cover.run("document.fonts.ready.then(() => true)");
   await wait(300);
-  await cover.shot(out("hero.png"));
+  await cover.shot(out("hero.jpg"));
 
   runner.state.allowed = `chrome-extension://${browser.extensionId}`;
   const options = await browser.openTab(`${runner.state.allowed}/options.html`);

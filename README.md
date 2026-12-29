@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://shuka.nakulsrivastava.com"><img src="docs/images/hero.png" alt="Shuka, a chubby green parrot, on soft green hills. Your sakha on every page." width="100%"></a>
+  <a href="https://shuka.nakulsrivastava.com"><img src="docs/images/hero.jpg" alt="Shuka, a chubby green parrot, in a misty green valley. Your sakha on every page." width="100%"></a>
 </p>
 
 <h1 align="center"><img src="public/icon/128.png" alt="" width="36" align="absmiddle"> Shuka</h1>
