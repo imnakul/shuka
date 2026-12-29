@@ -7,6 +7,10 @@ export const MAX_SELECTION = 8_000;
 export const TONES = ["casual", "clear", "shorter"] as const;
 export type Tone = (typeof TONES)[number];
 
+/** The only places Shuka rests. */
+export const CORNERS = ["bottom-right", "bottom-left", "top-right", "top-left"] as const;
+export type Corner = (typeof CORNERS)[number];
+
 const selection = z.string().min(1).max(MAX_SELECTION);
 const pageSchema = z.object({ title: z.string().max(500), text: z.string().max(MAX_PAGE_TEXT) });
 export type PageText = z.infer<typeof pageSchema>;
@@ -47,10 +51,11 @@ export const toBackgroundSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("open-sidebar") }),
   z.object({ type: z.literal("open-settings") }),
   z.object({ type: z.literal("turn-off-here") }),
+  z.object({ type: z.literal("move"), corner: z.enum(CORNERS) }),
 ]);
 export type ToBackground = z.infer<typeof toBackgroundSchema>;
 
-const prefsSchema = z.object({ showShuka: z.boolean(), selectionBar: z.boolean(), reduceMotion: z.boolean(), language: z.string(), off: z.boolean() });
+const prefsSchema = z.object({ showShuka: z.boolean(), corner: z.enum(CORNERS), selectionBar: z.boolean(), reduceMotion: z.boolean(), language: z.string(), off: z.boolean() });
 
 /** From the background or an extension page to the copy of Shuka on a web page. */
 export const toPageSchema = z.discriminatedUnion("type", [

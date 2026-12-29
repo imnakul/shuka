@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { browser } from "wxt/browser";
+import { CORNERS } from "./messages";
 
 export const LANGUAGES = ["English", "Hindi", "Spanish", "French", "German", "Portuguese", "Arabic", "Japanese"] as const;
 
@@ -20,6 +21,7 @@ export const settingsSchema = z.object({
   startup: z.boolean().optional(),
   offSites: z.array(z.string()).default([]),
   showShuka: z.boolean().default(true),
+  corner: z.enum(CORNERS).default("bottom-right"),
   selectionBar: z.boolean().default(true),
   reduceMotion: z.boolean().default(false),
   language: z.enum(LANGUAGES).default("English"),
@@ -32,7 +34,7 @@ export function pickOf({ provider, picks }: Pick<Settings, "provider" | "picks">
 }
 
 /** What a web page's copy of Shuka may know. Never the token. */
-export type PagePrefs = Pick<Settings, "showShuka" | "selectionBar" | "reduceMotion"> & { language: string; off: boolean };
+export type PagePrefs = Pick<Settings, "showShuka" | "corner" | "selectionBar" | "reduceMotion"> & { language: string; off: boolean };
 
 const KEY = "settings";
 
@@ -47,10 +49,13 @@ export async function loadSettings(): Promise<Settings> {
   return parseSettings((await browser.storage.local.get(KEY))[KEY]);
 }
 
-export async function saveSettings(change: Partial<Settings>): Promise<Settings> {
-  const next = settingsSchema.parse({ ...(await loadSettings()), ...change });
-  await browser.storage.local.set({ [KEY]: next });
-  return next;
+/** One save at a time across all of Shuka's pages, so two at once don't undo each other. */
+export function saveSettings(change: Partial<Settings>): Promise<Settings> {
+  return navigator.locks.request(KEY, async () => {
+    const next = settingsSchema.parse({ ...(await loadSettings()), ...change });
+    await browser.storage.local.set({ [KEY]: next });
+    return next;
+  });
 }
 
 export function onSettings(listener: (settings: Settings) => void): () => void {

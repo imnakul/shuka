@@ -2,7 +2,7 @@ import { useState, type JSX, type ReactNode } from "react";
 import { BubbleChatIcon, Settings02Icon, SidebarRight01Icon } from "@hugeicons/core-free-icons";
 import { TONES, type Tone } from "../../core/messages";
 import { LANGUAGES } from "../../core/settings";
-import { Button, Choice, CopyButton, Field, IconButton, Row, Select, Switch } from "../../ui/controls";
+import { Button, Choice, CopyButton, Field, IconButton, Row, Select, SelectLoading, Switch } from "../../ui/controls";
 import { Shuka, ShukaHead, type Mood } from "../../ui/Shuka";
 import { POSES } from "../../ui/shuka-art";
 import { AskBox, Panel, PanelHeader, Reply, Toast, Trouble, Working } from "../../ui/surfaces";
@@ -34,7 +34,7 @@ export function Gallery(): JSX.Element {
         <ShukaHead size={32} /><ShukaHead size={16} />
       </Group>
       <Group title="Buttons">
-        <Button>Replace draft</Button><Button look="soft">Give an example</Button><Button look="quiet">Try again</Button><Button disabled>Replace draft</Button>
+        <Button>Replace draft</Button><Button look="soft">Give an example</Button><Button look="quiet">Try again</Button><Button disabled>Replace draft</Button><Button busy>Checking…</Button>
         <IconButton label="Settings" icon={Settings02Icon} /><IconButton label="Settings" icon={Settings02Icon} look="solid" /><CopyButton text="Copied from the gallery" />
       </Group>
       <Group title="Choices">
@@ -43,7 +43,8 @@ export function Gallery(): JSX.Element {
       </Group>
       <Group title="Fields">
         <Field label="Token" placeholder="Paste it here" note="From hari-runner." /><Select label="Translate into">{LANGUAGES.map((language) => <option key={language}>{language}</option>)}</Select>
-        <Select compact label="AI" className="justify-self-start"><option>Claude Code</option><option disabled>Codex (not signed in)</option></Select>
+        <Select compact label="AI" className="justify-self-start"><option data-state="ready">Claude Code</option><option data-state="unsure">Command Code (not checked)</option><option data-state="blocked" disabled>Codex (not signed in)</option></Select>
+        <SelectLoading label="Model" /><SelectLoading compact label="Model" />
         <div className="w-80 max-w-full"><AskBox label="Ask" placeholder="Ask, or say what to change" busy={false} onSend={nothing} onStop={nothing} /></div>
         <div className="w-80 max-w-full"><AskBox label="Ask" placeholder="Ask a follow-up" busy onSend={nothing} onStop={nothing} /></div>
       </Group>

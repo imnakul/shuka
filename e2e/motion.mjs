@@ -53,6 +53,16 @@ await tab.until("take-off", () => tab.inShuka(`!!root.querySelector("[data-mood=
 await film(tab, "arrival", { x: 940, y: 240, width: 260, height: 470 }, 9, 1_150);
 await tab.until("landing", () => tab.inShuka(`!!root.querySelector("[data-mood=calm]")`), 15_000);
 await wait(3_000);
+{
+  const at = await tab.inShuka(`(() => { const r = root.querySelector("button").getBoundingClientRect(); return [r.x + 32, r.y + 32]; })()`);
+  const page = { x: 0, y: 0, width: 1200, height: 750 };
+  await tab.carry(...at, 620, 330);
+  await film(tab, "held", { x: 540, y: 250, width: 160, height: 160 }, 6, 60);
+  await tab.letGo(620, 330);
+  await film(tab, "flight", page, 6, 1_100);
+  await tab.until("landing", () => tab.inShuka(`!!root.querySelector("[data-mood=calm]")`), 15_000);
+  await wait(3_000);
+}
 const corner = { x: 720, y: 280, width: 440, height: 430 };
 const [x, y] = await tab.inShuka(`(() => { const r = root.querySelector("button").getBoundingClientRect(); return [r.x + 32, r.y + 32]; })()`);
 await tab.click(x, y);

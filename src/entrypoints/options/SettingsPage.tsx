@@ -1,10 +1,13 @@
 import type { JSX, ReactNode } from "react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import type { Corner } from "../../core/messages";
 import { LANGUAGES, type Settings } from "../../core/settings";
 import { IconButton, Select, Switch } from "../../ui/controls";
 import { Shuka } from "../../ui/Shuka";
 import { useEverywhere, useSettings } from "../../ui/use-settings";
 import { Connect } from "./Connect";
+
+const CORNER_NAMES: Record<Corner, string> = { "bottom-right": "Bottom right", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left" };
 
 function Section({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
@@ -37,9 +40,12 @@ function Loaded({ settings, change }: { settings: Settings; change: (next: Parti
         )}
       </Section>
       <Section title="How Shuka behaves">
-        <Switch label="Show Shuka in the corner" checked={settings.showShuka} onChange={(event) => change({ showShuka: event.target.checked })} />
+        <Switch label="Show Shuka in the corner" note="On a page, hold the right mouse button on Shuka to carry it to another corner." checked={settings.showShuka} onChange={(event) => change({ showShuka: event.target.checked })} />
         <Switch label="Offer help when I select text" checked={settings.selectionBar} onChange={(event) => change({ selectionBar: event.target.checked })} />
         <Switch label="Reduce motion" note="Shuka also follows your computer's own motion setting." checked={settings.reduceMotion} onChange={(event) => change({ reduceMotion: event.target.checked })} />
+        <Select label="Shuka's corner" className="max-w-60" disabled={!settings.showShuka} value={settings.corner} onChange={(event) => change({ corner: event.target.value as Corner })}>
+          {Object.entries(CORNER_NAMES).map(([corner, name]) => <option key={corner} value={corner}>{name}</option>)}
+        </Select>
         <Select label="Translate into" className="max-w-60" value={settings.language} onChange={(event) => change({ language: event.target.value as Settings["language"] })}>
           {LANGUAGES.map((language) => <option key={language}>{language}</option>)}
         </Select>

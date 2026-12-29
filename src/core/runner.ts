@@ -16,6 +16,7 @@ const providerSchema = z.object({
   label: z.string().optional(),
   installed: z.boolean().optional(),
   login: z.string().optional(),
+  version: z.string().nullish(),
   help: z.string().optional(),
   onHold: z.object({ reason: z.string(), until: z.string() }).nullish(),
 });
@@ -62,9 +63,13 @@ async function call(connection: Connection, path: string, init: RequestInit = {}
   return response;
 }
 
-function toProvider({ id, label = id, installed, login, help, onHold }: z.infer<typeof providerSchema>): Provider {
+/** hari-runner can't use OpenCode 2, and its older versions list it as ready all the same. */
+const isTooNew = (id: string, version: string): boolean => id === "opencode" && Number.parseInt(version.replace(/^v/, ""), 10) >= 2;
+
+function toProvider({ id, label = id, installed, version, login, help, onHold }: z.infer<typeof providerSchema>): Provider {
   const base = { id, label, ...(help === undefined ? {} : { help }) };
   if (installed === false) return { ...base, state: "blocked", reason: "Not installed" };
+  if (isTooNew(id, version ?? "")) return { ...base, state: "blocked", reason: "Version 2 isn't supported yet" };
   if (login === "signed-out" || onHold?.reason === "login") return { ...base, state: "blocked", reason: "Not signed in" };
   if (onHold) return { ...base, state: "blocked", reason: `At its limit until ${clock(onHold.until)}` };
   return login === "unknown" && help !== undefined ? { ...base, state: "unsure", reason: "Not checked" } : { ...base, state: "ready" };

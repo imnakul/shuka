@@ -21,6 +21,8 @@ async function look(settings: Settings): Promise<Check> {
 
 type Runner = {
   result: Check;
+  /** The user asked for a check and it's still going. What was found before stays in `result`. */
+  isChecking: boolean;
   /** hari-runner worked before and doesn't answer now. */
   isOff: boolean;
   power: Power;
@@ -35,6 +37,7 @@ type Runner = {
 /** hari-runner as Shuka's own pages see it: whether it answers, which AIs it has, and its switches. */
 export function useRunner(settings: Settings, change: (next: Partial<Settings>) => void): Runner {
   const [result, setResult] = useState<Check>({ status: settings.token === "" ? "idle" : "checking" });
+  const [isAsked, setIsAsked] = useState(false);
   const [power, setPower] = useState<Power>();
   const [powerTrouble, setPowerTrouble] = useState<Failed>();
 
@@ -77,13 +80,16 @@ export function useRunner(settings: Settings, change: (next: Partial<Settings>) 
 
   return {
     result,
+    isChecking: isAsked || result.status === "checking",
     isOff: settings.connected && result.status === "failed" && result.code === "unreachable",
     power,
     powerTrouble,
     recheck: (next = {}) => {
       setPowerTrouble(undefined);
-      setResult({ status: "checking" });
-      void update({ ...settings, ...next });
+      const isSame = (next.token ?? settings.token) === settings.token && (next.port ?? settings.port) === settings.port;
+      if (!isSame || result.status !== "ok") setResult({ status: "checking" });
+      setIsAsked(true);
+      void update({ ...settings, ...next }).finally(() => setIsAsked(false));
     },
     turn: (on) => void act(on ? "turning-on" : "turning-off", () => (on ? startRunner() : stopRunner(settings))),
     restart: () => void act("turning-off", restart),

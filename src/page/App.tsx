@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { browser } from "wxt/browser";
 import { applyEdits, parsePageChange, replaceText, showOriginal, type Undo } from "../core/edits";
-import type { PageAction, Task, ToBackground, Tone } from "../core/messages";
+import type { Corner, PageAction, Task, ToBackground, Tone } from "../core/messages";
 import { MAX_SELECTION } from "../core/messages";
 import { blockOf, blocksIn, declutter, readPage, squash, textOf } from "../core/page";
 import type { Draft } from "../core/draft";
@@ -40,6 +40,10 @@ export function App({ host, prefs, arrive, onReady }: AppProps): JSX.Element | n
   const [count, setCount] = useState(0);
   const [changes] = useState(() => new Changes(setCount));
   const [holding, setHolding] = useState(false);
+  // Shuka moves at once. The saved corner follows, and every other page with it.
+  const [corner, setCorner] = useState(prefs.corner);
+  const [saved, setSaved] = useState(prefs.corner);
+  if (saved !== prefs.corner) { setSaved(prefs.corner); setCorner(prefs.corner); }
   const tracked = useRef(new WeakMap<HTMLElement, Undo>());
   const nextId = useRef(0);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -79,6 +83,8 @@ export function App({ host, prefs, arrive, onReady }: AppProps): JSX.Element | n
     const timer = setTimeout(() => setNote(null), TOAST_MS);
     return () => clearTimeout(timer);
   }, [note, holding]);
+
+  const onMove = (next: Corner): void => { setCorner(next); tell({ type: "move", corner: next }); };
 
   const onMenu = (action: MenuAction): void => {
     if (action === "sidebar") { close(); sidebar(); }
@@ -143,14 +149,14 @@ export function App({ host, prefs, arrive, onReady }: AppProps): JSX.Element | n
   const shown = panel.shown;
   return (
     <>
-      {prefs.showShuka && <Launcher button={launcher} arrive={arrive} calm={prefs.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches} open={view?.kind === "menu"} mood="calm" onClick={(byKeyboard) => (view !== null && view.anchor === undefined ? close() : open({ kind: "menu", instant: byKeyboard }))} />}
+      {prefs.showShuka && <Launcher button={launcher} corner={corner} onMove={onMove} onLift={() => { if (view !== null && view.anchor === undefined) close(); }} arrive={arrive} calm={prefs.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches} open={view?.kind === "menu"} mood="calm" onClick={(byKeyboard) => (view !== null && view.anchor === undefined ? close() : open({ kind: "menu", instant: byKeyboard }))} />}
       {bar.shown !== null && (
-        <Near anchor={bar.shown.place} wantedHeight={WANTED.bar}>
+        <Near corner={corner} anchor={bar.shown.place} wantedHeight={WANTED.bar}>
           <SelectionBar picked={bar.shown} leaving={bar.leaving} language={prefs.language} onAction={(action) => { if (bar.shown !== null) onBar(bar.shown, action); }} />
         </Near>
       )}
       {shown !== null && (
-        <Near key={shown.id} anchor={shown.anchor} wantedHeight={WANTED[shown.kind]}>
+        <Near key={shown.id} corner={corner} anchor={shown.anchor} wantedHeight={WANTED[shown.kind]}>
           {shown.kind === "menu" && <Menu changes={count} instant={shown.instant} leaving={panel.leaving} onPick={onMenu} />}
           {shown.kind === "ask" && <AskPanel shell={shell} onChange={onChange} />}
           {shown.kind === "answer" && <AnswerPanel shell={shell} title={shown.title} working={shown.working} task={shown.task} quote={shown.quote} after={shown.after} onSidebar={sidebar} />}

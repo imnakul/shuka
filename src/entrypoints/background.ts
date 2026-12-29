@@ -13,6 +13,7 @@ const FONTS = ["quicksand-latin", "quicksand-latin-ext", "plus-jakarta-sans-lati
 
 const prefsFor = (settings: Settings, host: string | undefined): PagePrefs => ({
   showShuka: settings.showShuka,
+  corner: settings.corner,
   selectionBar: settings.selectionBar,
   reduceMotion: settings.reduceMotion,
   language: settings.language,
@@ -104,6 +105,9 @@ export default defineBackground(() => {
         return;
       case "turn-off-here":
         if (host !== undefined) void loadSettings().then(({ offSites }) => saveSettings({ offSites: [...new Set([...offSites, host])] }));
+        return;
+      case "move":
+        void saveSettings({ corner: message.data.corner });
         return;
     }
   });

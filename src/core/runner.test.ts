@@ -39,6 +39,12 @@ describe("listProviders", () => {
   });
 });
 
+it("knows OpenCode 2 can't be used, even when hari-runner says it can", async () => {
+  const providers = [{ id: "opencode", version: "2.6.7", installed: true, login: "signed-in" }, { id: "opencode", version: "v1.9.0", installed: true, login: "signed-in" }];
+  vi.stubGlobal("fetch", vi.fn((_: string, init: RequestInit) => Promise.resolve(init.method === "POST" ? new Response("Not found", { status: 404 }) : Response.json({ providers }))));
+  expect((await listProviders(connection)).map(({ state }) => state)).toEqual(["ready", "blocked"]);
+});
+
 describe("hari-runner's switches and models", () => {
   it("copes with a version that has neither", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(new Response("404 Not Found", { status: 404 }))));

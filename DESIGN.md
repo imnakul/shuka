@@ -45,6 +45,8 @@ Quicksand for names, titles and buttons. Plus Jakarta Sans for reading. Both shi
 | Dropdowns (`dropdown`) | Same as menus, from the field's edge. The chevron turns over |
 | Toasts (`rise`) | Up 12px, 200ms in, 130ms out, wait while hovered |
 | Answers (`appear`) | Fade once, 200ms. Later words are added as they come. No fake typing. Words that arrived stay after Stop or an error. The sidebar follows new words unless the reader scrolled up |
+| Shuka carried | Sits under the pointer, wings flapping, leaning into the direction (16° at most). Let go, it leaves with the speed it had and curves down into the nearest corner, 420–950ms by distance, then a small squash. It can be caught on the way |
+| Loading | `Spinner` turns in 700ms, always beside words. Fields that are coming show `SelectLoading`, so nothing jumps |
 | Press | Scale .96 |
 | Opened by keyboard | No animation |
 | Less motion (system or Settings) | Fades stay, movement goes |
@@ -55,7 +57,8 @@ Curves: `ease-out` (.23, 1, .32, 1), `ease-in-out` (.77, 0, .175, 1). Move only 
 
 - Five drawings, from left to right. Turning steps through them one at a time.
 - Moods: `calm` (blinks), `thinking` (looks up, crest moves), `talking` (beak), `flying`.
-- Flies only on arrival, once per browser session, and at special moments.
+- Flies on arrival, once per browser session, and when carried to another corner (hold the right button). It rests only in the four corners; the settings have the same choice for the keyboard.
+- Its eyes and head follow the pointer anywhere on the page. Without a pointer it looks towards the page.
 - Under 32px, use `ShukaHead`. On websites, add `halo` so the tail shows on dark pages.
 - Always decoration: the words next to it carry the meaning.
 
@@ -63,13 +66,13 @@ Curves: `ease-out` (.23, 1, .32, 1), `ease-in-out` (.77, 0, .175, 1). Move only 
 
 | File | Components |
 |---|---|
-| `controls.tsx` | `Icon`, `Button` (solid, soft, quiet), `IconButton`, `CopyButton`, `CopyTextButton`, `Row`, `Switch`, `Choice`, `Field`, `Select` |
+| `controls.tsx` | `Icon`, `Spinner`, `Bar`, `Button` (solid, soft, quiet, `busy`), `IconButton`, `CopyButton`, `CopyTextButton`, `Row`, `Switch`, `Choice`, `Field`, `Select`, `SelectLoading` |
 | `surfaces.tsx` | `Panel`, `PanelHeader`, `Working`, `Reply`, `Trouble`, `AskBox`, `Toast` |
 | `Shuka.tsx` | `Shuka`, `ShukaHead` |
 
 `Select` is the browser's own dropdown with our styling (`appearance: base-select`), so keys, typing to find and screen readers work by themselves. The picked option is green with a tick. Before Chrome 135 the list looks plain but works the same.
 
-`compact` makes it a quiet pill for tight places, and only screen readers get its label. Options that can't be picked are grey and say why in brackets.
+`compact` makes it a quiet pill for tight places, and only screen readers get its label. Options that can't be picked are grey and say why in brackets. AIs also get a mark: a full dot can answer, a ring wasn't checked, a crossed ring can't.
 
 `AiPicker.tsx` holds `AiPicker`: AI, model and effort, shown only where they exist. The settings show it full size, the sidebar `compact` under the question. Its data and the on/off switch come from `use-runner.ts`.
 

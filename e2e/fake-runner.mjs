@@ -4,12 +4,13 @@ export const TOKEN = "test-token";
 
 /** Speaks like hari-runner: keep-alive comments, then the answer in pieces, or JSON as a whole. Mode "cut" fails halfway. */
 export async function startFakeRunner() {
-  const state = { mode: "ok", delay: 350, pace: 25, cancelled: 0, asked: [], allowed: "", startup: false, stopped: false, models: ["opus", "haiku"] };
+  const state = { mode: "ok", delay: 350, pace: 25, cancelled: 0, asked: [], allowed: "", startup: false, stopped: false, slow: 0, old: false, models: ["opus", "haiku"] };
   const providers = [
     { id: "codex", label: "Codex", installed: true, login: "signed-out", onHold: null },
     { id: "claude", label: "Claude Code", installed: true, login: "signed-in", onHold: null },
     { id: "claude-work", label: "Claude - Work", installed: true, login: "signed-in", onHold: { reason: "limit", until: "2030-01-01T18:30:00Z" } },
     { id: "gemini", label: "Antigravity", installed: true, login: "signed-in", onHold: null },
+    { id: "opencode", label: "OpenCode", version: "2.6.7", installed: true, login: "signed-in", onHold: null },
   ];
   const json = (response, data) => { response.writeHead(200, { "Content-Type": "application/json" }); response.end(JSON.stringify(data)); };
   const fail = (response, status, code, message) => { response.writeHead(status, { "Content-Type": "application/json" }); response.end(JSON.stringify({ error: { code, message } })); };
@@ -22,7 +23,8 @@ export async function startFakeRunner() {
       if (request.headers.origin !== undefined && request.headers.origin !== state.allowed) return fail(response, 403, "forbidden", "Add it to allowedOrigins.");
       if (request.headers.authorization !== `Bearer ${TOKEN}`) return fail(response, 401, "unauthorized", "Wrong token.");
       if (request.url === "/v1/providers" && request.method === "POST") { response.writeHead(404); return response.end("404 Not Found"); }
-      if (request.url === "/v1/providers") return json(response, { providers });
+      if (request.url === "/v1/providers") return void setTimeout(() => json(response, { providers }), state.slow);
+      if (state.old && /models$|startup$/.test(request.url)) { response.writeHead(404); return response.end("404 Not Found"); }
       if (request.url === "/v1/health") return json(response, { ok: true });
       if (request.url === "/v1/stop") { json(response, { ok: true }); state.stopped = true; return; }
       if (request.url === "/v1/startup") { if (request.method === "PATCH") state.startup = JSON.parse(body).enabled; return json(response, { enabled: state.startup }); }

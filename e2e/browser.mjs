@@ -69,6 +69,13 @@ export async function openBrowser(extension, change) {
     };
     const mouse = (type, x, y, more = {}) => call("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1, ...more });
     const click = async (x, y) => { await call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
+    const right = (type, x, y) => mouse(type, x, y, { button: "right", buttons: type === "mouseReleased" ? 0 : 2 });
+    /** Picks something up with the right button and moves it there, without letting go. */
+    const carry = async (x1, y1, x2, y2, steps = 12) => {
+      await right("mousePressed", x1, y1);
+      for (let step = 1; step <= steps; step += 1) { await right("mouseMoved", x1 + ((x2 - x1) * step) / steps, y1 + ((y2 - y1) * step) / steps); await wait(16); }
+    };
+    const letGo = (x, y) => right("mouseReleased", x, y);
     const drag = async (x1, y1, x2, y2) => {
       await mouse("mousePressed", x1, y1);
       for (let step = 1; step <= 5; step += 1) await mouse("mouseMoved", x1 + ((x2 - x1) * step) / 5, y1 + ((y2 - y1) * step) / 5);
@@ -77,7 +84,7 @@ export async function openBrowser(extension, change) {
     const BUTTON = (name) => `[...root.querySelectorAll("button, label")].find((b) => !b.closest("[inert]") && !b.disabled && (b.getAttribute("aria-label") ?? b.textContent).trim() === ${JSON.stringify(name)})`;
     const center = (find) => `(() => { const b = ${find}; if (!b) return null; const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`;
     return {
-      call, run, inShuka, until, click, drag, problems, targetId,
+      call, run, inShuka, until, click, drag, carry, letGo, problems, targetId,
       press: async (name) => { const [x, y] = await until(`button ${name}`, () => inShuka(center(BUTTON(name)))); await wait(190); const [nx, ny] = (await inShuka(center(BUTTON(name)))) ?? [x, y]; await click(nx, ny); },
       sees: (text, ms) => until(`text "${text}"`, () => inShuka(`root.textContent.includes(${JSON.stringify(text)})`), ms),
       gone: (selector) => until(`${selector} gone`, () => inShuka(`!root.querySelector(${JSON.stringify(selector)})`)),

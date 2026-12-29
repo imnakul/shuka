@@ -14,5 +14,9 @@
 - One command that installs hari-runner, lets Shuka in, copies the token and starts it without a window, or four steps to do it yourself. Both show until Shuka is connected.
 - Turn hari-runner on and off from Shuka, and let it start with the computer. The first time, the browser asks whether Shuka may talk to its starter, which can only start hari-runner.
 - Choose the AI, its model and its effort in the settings or under the question in the sidebar. AIs that can't answer now are greyed out and say why.
+- Marks beside each AI show which can answer. OpenCode 2 is marked as not supported yet, also when hari-runner lists it as ready.
+- A loader while Shuka looks for your AI and its models, and a plain note when hari-runner is too old for choosing a model.
+- Hold the right mouse button on Shuka to carry it. Let go anywhere and it flies to the nearest corner, and stays there on every page.
+- Shuka's eyes follow the pointer across the whole page.
 - Add more Claude accounts, each with its own name.
 - Settings with a guided connection to hari-runner, a switch per site, and reduced motion.

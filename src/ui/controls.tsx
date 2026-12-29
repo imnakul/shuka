@@ -1,10 +1,20 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type JSX, type PointerEvent, type ReactNode } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { ArrowDown01Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Copy01Icon, Loading03Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { cn } from "./cn";
 
 export function Icon({ icon, size = 20, strokeWidth = 1.8, className }: { icon: IconSvgElement; size?: number; strokeWidth?: number; className?: string }): JSX.Element {
   return <HugeiconsIcon icon={icon} size={size} strokeWidth={strokeWidth} aria-hidden="true" className={cn("shrink-0", className)} />;
+}
+
+/** Something is on its way. Always next to words that say what. With less motion it fades instead of turning. */
+export function Spinner({ size = 18 }: { size?: number }): JSX.Element {
+  return <Icon icon={Loading03Icon} size={size} strokeWidth={2} className="animate-spin-fast calm:animate-pulse" />;
+}
+
+/** Stands where text will be. */
+export function Bar({ className }: { className?: string }): JSX.Element {
+  return <span aria-hidden="true" className={cn("block h-3 animate-pulse rounded-full bg-sprout calm:animate-none", className)} />;
 }
 
 const PRESS = "transition-[transform,background-color,color] duration-150 ease-out active:scale-96 calm:active:scale-100";
@@ -16,12 +26,13 @@ const BUTTON = {
   quiet: "bg-transparent text-ink hover:bg-field disabled:text-off-ink",
 } as const;
 
-type ButtonProps = ComponentProps<"button"> & { look?: keyof typeof BUTTON; icon?: IconSvgElement };
+type ButtonProps = ComponentProps<"button"> & { look?: keyof typeof BUTTON; icon?: IconSvgElement; /** Working on it: shows a spinner and can't be pressed. */ busy?: boolean };
 
-export function Button({ look = "solid", icon, className, children, ...rest }: ButtonProps): JSX.Element {
+export function Button({ look = "solid", icon, busy = false, disabled, className, children, ...rest }: ButtonProps): JSX.Element {
   return (
-    <button type="button" className={cn("type-action inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-4 whitespace-nowrap disabled:active:scale-100", PRESS, BUTTON[look], className)} {...rest}>
-      {icon !== undefined && <Icon icon={icon} size={18} strokeWidth={2} />}
+    <button type="button" className={cn("type-action inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-4 whitespace-nowrap disabled:active:scale-100", PRESS, BUTTON[look], className)} disabled={disabled === true || busy} {...rest}>
+      {busy && <Spinner />}
+      {icon !== undefined && !busy && <Icon icon={icon} size={18} strokeWidth={2} />}
       {children}
     </button>
   );
@@ -99,7 +110,7 @@ export function Row({ icon, children, note, className, ...rest }: ComponentProps
   );
 }
 
-export function Switch({ label, note, className, ...rest }: Omit<ComponentProps<"input">, "type"> & { label: string; note?: string }): JSX.Element {
+export function Switch({ label, note, className, ...rest }: Omit<ComponentProps<"input">, "type"> & { label: string; note?: ReactNode }): JSX.Element {
   const noteId = useId();
   return (
     <label className={cn("flex min-h-11 items-center gap-4", rest.disabled && "text-off-ink", className)}>
@@ -163,6 +174,17 @@ export function Field({ label, note, className, ...rest }: ComponentProps<"input
       <label htmlFor={id} className="type-label">{label}</label>
       <input id={id} aria-describedby={note === undefined ? undefined : `${id}-note`} className={FIELD} {...rest} />
       {note !== undefined && <p id={`${id}-note`} className="type-note text-muted">{note}</p>}
+    </div>
+  );
+}
+
+/** Keeps a `Select`'s place until its choices are known. */
+export function SelectLoading({ label, compact = false }: { label: string; compact?: boolean }): JSX.Element {
+  if (compact) return <span aria-hidden="true" className="flex min-h-10 items-center px-3"><Bar className="w-18" /></span>;
+  return (
+    <div aria-hidden="true" className="grid min-w-0 content-start gap-1.5">
+      <span className="type-label">{label}</span>
+      <span className={cn(FIELD, "flex items-center")}><Bar className="w-3/5" /></span>
     </div>
   );
 }

@@ -48,6 +48,8 @@
   --ease-*: initial;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* A quick turn makes waiting feel shorter. */
+  --animate-spin-fast: spin 700ms linear infinite;
   --default-transition-duration: 150ms;
   --default-transition-timing-function: var(--ease-out);
 }
@@ -75,7 +77,7 @@
 
 /* Panels never grow past the window, whatever the zoom. % leaves the scrollbar out, vw would not. */
 @utility max-w-window { max-width: calc(100% - 40px); }
-@utility max-h-above-shuka { max-height: calc(100dvh - 112px); }
+@utility max-h-beside-shuka { max-height: calc(100dvh - 112px); }
 
 /* A light edge so the dark tail and wing stay visible on dark pages. */
 @utility halo { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 6px #19392e2e); }
@@ -137,6 +139,18 @@
       &:hover, &:focus { background: var(--color-field); }
       &:checked { background: var(--color-sprout); }
       &:disabled { color: var(--color-off-ink); cursor: default; }
+      /* A full dot can answer, a ring wasn't checked, a crossed ring can't. The words beside it say why. */
+      &[data-state]::before {
+        content: "";
+        flex: none;
+        box-sizing: border-box;
+        inline-size: 12px;
+        block-size: 12px;
+        border: 2px solid var(--color-active);
+        border-radius: var(--radius-full);
+      }
+      &[data-state="ready"]::before { background: var(--color-active); }
+      &[data-state="blocked"]::before { border-color: var(--color-off-ink); background: linear-gradient(45deg, transparent 40%, var(--color-off-ink) 40% 60%, transparent 60%); }
       &::checkmark {
         content: "";
         order: 1;
@@ -184,6 +198,9 @@
   .shuka[data-blink] .shuka-eyelid { opacity: 1; }
   .shuka[data-blink] .shuka-pupil { opacity: 0; }
   .shuka-pupil, .shuka-crest, .shuka-wing, .shuka-feet { transition: transform 200ms var(--ease-out); }
+  /* The left-facing drawings are mirrored, so their pupils move the other way. */
+  .shuka[data-mood="calm"] .shuka-pupil { transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px)); }
+  .shuka[data-mood="calm"][data-pose$="left"] .shuka-pupil { transform: translate(calc(var(--gaze-x, 0px) * -1), var(--gaze-y, 0px)); }
   .shuka-crest { transform-origin: 56px 14px; }
   .shuka[data-mood="thinking"] .shuka-pupil { transform: translateY(-1.6px); }
   .shuka[data-mood="thinking"] .shuka-crest { animation: shuka-crest 1.4s var(--ease-in-out) infinite alternate; }

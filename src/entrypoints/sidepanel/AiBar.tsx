@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import type { Settings } from "../../core/settings";
 import { explainTrouble } from "../../core/trouble";
 import { AiPicker } from "../../ui/AiPicker";
-import { Button } from "../../ui/controls";
+import { Button, Spinner } from "../../ui/controls";
 import { useRunner } from "../../ui/use-runner";
 
 /** The line under the question: which AI answers, or a way to turn it on. */
@@ -11,6 +11,7 @@ export function AiBar({ settings, change }: { settings: Settings; change: (next:
   const problem = powerTrouble === undefined ? undefined : explainTrouble(powerTrouble.code, powerTrouble.message);
   return (
     <div className="grid min-h-10 content-center gap-2">
+      {result.status === "checking" && <p role="status" className="appear type-note flex items-center gap-2 pl-3 text-muted"><Spinner size={16} />Looking for your AI…</p>}
       {result.status === "ok" && <AiPicker compact settings={settings} change={change} providers={result.providers} />}
       {isOff && (
         <div className="flex items-center justify-between gap-3 pl-1">

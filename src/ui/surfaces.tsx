@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentProps, type JSX, type ReactN
 import { ArrowUp02Icon, Cancel01Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { explainTrouble } from "../core/trouble";
 import { cn } from "./cn";
-import { Button, IconButton } from "./controls";
+import { Bar, Button, IconButton } from "./controls";
 import { Shuka, ShukaHead, type Mood, type Pose } from "./Shuka";
 
 /** Keeps something on screen a moment longer so it can leave smoothly. */
@@ -42,7 +42,7 @@ export function Working({ label, onStop }: { label: string; onStop: () => void }
   return (
     <div className="appear grid gap-3">
       <div aria-hidden="true" className="grid gap-2.5 py-1.5">
-        {["w-full", "w-11/12", "w-3/5"].map((width) => <span key={width} className={cn("h-3 animate-pulse rounded-full bg-sprout calm:animate-none", width)} />)}
+        {["w-full", "w-11/12", "w-3/5"].map((width) => <Bar key={width} className={width} />)}
       </div>
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="type-note text-muted">{label}</p>
