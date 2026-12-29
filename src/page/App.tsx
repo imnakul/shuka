@@ -32,9 +32,9 @@ const sidebar = (): void => tell({ type: "open-sidebar" });
 const TOAST_MS = 8_000;
 const WANTED = { bar: 60, menu: 0, ask: 260, answer: 260, simplify: 200, rewrite: 300 } as const;
 
-type AppProps = { host: HTMLElement; prefs: PagePrefs; arrive: boolean; /** Lets the toolbar popup and the shortcut act on this page. */ onReady: (run: (action: PageAction, byKeyboard: boolean) => void) => void };
+type AppProps = { host: HTMLElement; prefs: PagePrefs; arrive: boolean; /** On Shuka's own settings page, where there is no website to help with. */ home: boolean; /** Lets the toolbar popup and the shortcut act on this page. */ onReady: (run: (action: PageAction, byKeyboard: boolean) => void) => void };
 
-export function App({ host, prefs, arrive, onReady }: AppProps): JSX.Element | null {
+export function App({ host, prefs, arrive, onReady, home }: AppProps): JSX.Element | null {
   const [view, setView] = useState<View | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [count, setCount] = useState(0);
@@ -47,7 +47,7 @@ export function App({ host, prefs, arrive, onReady }: AppProps): JSX.Element | n
   const tracked = useRef(new WeakMap<HTMLElement, Undo>());
   const nextId = useRef(0);
   const launcher = useRef<HTMLButtonElement>(null);
-  const [picked, setPicked] = usePicked(prefs.selectionBar && !prefs.off, host);
+  const [picked, setPicked] = usePicked(prefs.selectionBar && !prefs.off && !home, host);
 
   const open = useCallback((next: NewView) => { nextId.current += 1; setView({ ...next, id: nextId.current } as View); }, []);
   /** Keyboard focus goes back to Shuka instead of getting lost with the panel. */
@@ -157,7 +157,7 @@ export function App({ host, prefs, arrive, onReady }: AppProps): JSX.Element | n
       )}
       {shown !== null && (
         <Near key={shown.id} corner={corner} anchor={shown.anchor} wantedHeight={WANTED[shown.kind]}>
-          {shown.kind === "menu" && <Menu changes={count} instant={shown.instant} leaving={panel.leaving} onPick={onMenu} />}
+          {shown.kind === "menu" && <Menu home={home} changes={count} instant={shown.instant} leaving={panel.leaving} onPick={onMenu} />}
           {shown.kind === "ask" && <AskPanel shell={shell} onChange={onChange} />}
           {shown.kind === "answer" && <AnswerPanel shell={shell} title={shown.title} working={shown.working} task={shown.task} quote={shown.quote} after={shown.after} onSidebar={sidebar} />}
           {shown.kind === "simplify" && <SimplifyPanel shell={shell} text={shown.text} onDone={(answer) => onSimplified(shown.blocks, answer)} />}

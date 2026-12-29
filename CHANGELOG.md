@@ -19,5 +19,7 @@
 - See the exact version of each Claude model, and a Free tag on the models that cost nothing.
 - Drag Shuka to carry it, with either mouse button or a finger. Let go anywhere and it flies to the nearest corner, and stays there on every page.
 - Shuka's eyes follow the pointer across the whole page.
+- Shuka lives on its own settings page too, so you can carry it and try its corner and motion settings there.
+- A copy loaded from a folder refreshes itself after a new build.
 - Add more Claude accounts, each with its own name.
 - Settings with a guided connection to hari-runner, a switch per site, and reduced motion.

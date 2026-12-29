@@ -9,7 +9,9 @@ export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 /** Starts a browser with the extension, driven over a private pipe. `change` edits the extension's files, which are then loaded again. */
 export async function openBrowser(extension, change) {
   const profile = mkdtempSync(join(tmpdir(), "shuka-e2e-"));
-  const child = spawn(EDGE, ["--headless=new", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", `--user-data-dir=${profile}`, "--no-first-run", "--window-size=1200,800", "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  // Some browsers download the user's other extensions, whose welcome tabs cover the page being tested. Only those downloads are blocked, as Aside doesn't restart a reloaded extension without a network.
+  const alone = "--host-resolver-rules=MAP clients2.googleusercontent.com ~NOTFOUND, MAP clients2.google.com ~NOTFOUND";
+  const child = spawn(EDGE, ["--headless=new", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", `--user-data-dir=${profile}`, "--no-first-run", alone, "--window-size=1200,800", "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
   const waiting = new Map();
   const listeners = new Set();
   let id = 0;

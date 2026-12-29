@@ -64,6 +64,43 @@ await step("settings: explains a missing permission and a wrong token, then conn
   await shot(options, "settings");
 });
 
+await step("settings: the same living Shuka, on a large monitor", async () => {
+  const [width, height] = [2218, 1325];
+  await options.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  await options.run("scrollTo(0, 0)");
+  const calm = () => options.until("landing", () => options.inShuka(`!!root.querySelector("button [data-mood=calm]")`));
+  const spot = () => options.inShuka(`(() => { const r = root.querySelector("button").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  await calm();
+  await wait(300);
+  await options.carry(...(await spot()), 700, 500, "right");
+  await options.until("flapping", () => options.inShuka(`!!root.querySelector("button [data-mood=flying]")`));
+  await shot(options, "settings-carried");
+  await options.letGo(700, 500, "right");
+  await calm();
+  await wait(350);
+  const rest = await spot();
+  assert.ok(Math.hypot(rest[0] - 48, rest[1] - 48) < 4, `rests at ${rest}`);
+  await text(options, "Top left");
+  assert.equal(await options.run(`[...document.querySelectorAll("select")].find((s) => s.value.includes("-")).value`), "top-left");
+  await options.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: width - 40, y: height - 40 });
+  await wait(550);
+  const [pose, x] = await options.inShuka(`(() => { const s = root.querySelector("button .shuka"); return [s.dataset.pose, new DOMMatrix(getComputedStyle(s.querySelector(".shuka-pupil")).transform).m41]; })()`);
+  assert.equal(pose, "right");
+  assert.ok(Math.abs(x) > 1, `pupils: ${x}`);
+  await options.press("Shuka");
+  await options.sees("On a website, I can");
+  assert.equal(await options.inShuka(`root.textContent.includes("Turn off on this site")`), false);
+  await wait(250);
+  await shot(options, "settings-shuka");
+  await options.press("Close Shuka's menu");
+  await options.gone("section");
+  await options.carry(...(await spot()), width - 300, height - 300);
+  await options.letGo(width - 300, height - 300);
+  await calm();
+  await wait(350);
+  await options.call("Emulation.clearDeviceMetricsOverride");
+});
+
 tab = await browser.openTab(site.url);
 await step("arrives once, by flying", async () => {
   await tab.until("Shuka", () => tab.inShuka(`!!root.querySelector("[data-mood=flying]")`));
@@ -551,10 +588,20 @@ await step("no errors in any page", async () => {
   // The browser logs wrong tokens, limits and the connection check (404 on purpose, see listProviders; models and startup in older versions). Nothing else may appear.
   assert.deepEqual([options, tab, side, popup, gallery].flatMap(({ problems }) => problems).filter((line) => !/40[13]|429|favicon|404 .*\/v1\/(providers(\/gemini\/models)?|startup)$|ERR_(CONNECTION|EMPTY)/.test(line)), []);
 });
-await step("a tab that was open before an update gets a working Shuka", async () => {
+await step("a new build is picked up by itself, and open tabs get a working Shuka", async () => {
   await tab.call("Page.bringToFront");
-  await options.run("void chrome.runtime.reload()").catch(() => undefined);
-  await wait(1_500);
+  // The same files with a new build name, as if someone had built again. The settings are open, so they must come back.
+  const old = readFileSync(join(copy, "build.txt"), "utf8");
+  const files = readdirSync(copy, { recursive: true }).filter((file) => file.endsWith(".js")).map((file) => join(copy, file)).filter((file) => readFileSync(file, "utf8").includes(old));
+  assert.ok(files.length >= 1, "the build name is missing from the code");
+  for (const file of files) writeFileSync(file, readFileSync(file, "utf8").replaceAll(old, "newer"));
+  writeFileSync(join(copy, "build.txt"), "newer");
+  const settingsTabs = async () => (await browser.send("Target.getTargets")).targetInfos.filter(({ url }) => url.includes("/options.html")).map(({ targetId }) => targetId);
+  await tab.call("Page.reload");
+  await tab.until("the settings to open again", async () => { const ids = await settingsTabs(); return ids.length === 1 && ids[0] !== options.targetId; }, 10_000);
+  await wait(1_000);
+  assert.equal((await settingsTabs()).length, 1, "it keeps reloading");
+  await tab.call("Page.bringToFront");
   await tab.until("the new Shuka", () => tab.inShuka(`!!root.querySelector("[data-mood=calm]")`));
   assert.equal(await tab.run(`document.querySelectorAll("shuka-buddy").length`), 1);
   await tab.press("Shuka");

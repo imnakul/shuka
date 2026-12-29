@@ -36,6 +36,15 @@ export function pickOf({ provider, picks }: Pick<Settings, "provider" | "picks">
 /** What a web page's copy of Shuka may know. Never the token. */
 export type PagePrefs = Pick<Settings, "showShuka" | "corner" | "selectionBar" | "reduceMotion"> & { language: string; off: boolean };
 
+export const prefsFor = (settings: Settings, host: string | undefined): PagePrefs => ({
+  showShuka: settings.showShuka,
+  corner: settings.corner,
+  selectionBar: settings.selectionBar,
+  reduceMotion: settings.reduceMotion,
+  language: settings.language,
+  off: host !== undefined && settings.offSites.includes(host),
+});
+
 const KEY = "settings";
 
 /** Damaged or older stored values fall back to defaults field by field, so one bad value never loses the token. */

@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { browser } from "wxt/browser";
 import { helloSchema, toPageSchema, type PageAction, type ToBackground } from "../core/messages";
 import { readPage } from "../core/page";
-import type { PagePrefs } from "../core/settings";
+import { onSettings, prefsFor, type PagePrefs } from "../core/settings";
 import { App } from "./App";
 import { addFonts } from "./fonts";
 import { pageStyles } from "./styles";
@@ -10,7 +10,8 @@ import { pageStyles } from "./styles";
 const TAG = "shuka-buddy";
 const alive = globalThis as { shukaIsHere?: boolean };
 
-export function startOnPage(): void {
+/** `home` is Shuka's own settings page: same bird, without the actions meant for websites. */
+export function startOnPage({ home = false } = {}): void {
   if (alive.shukaIsHere === true || !(document.documentElement instanceof HTMLHtmlElement)) return;
   alive.shukaIsHere = true;
 
@@ -19,7 +20,9 @@ export function startOnPage(): void {
   let waiting: [PageAction, boolean] | undefined;
   let draw = (): void => undefined;
 
-  browser.runtime.onMessage.addListener((raw: unknown, _sender, respond: (reply: unknown) => void) => {
+  if (home) onSettings((settings) => { prefs = prefsFor(settings, undefined); draw(); });
+  // Shuka's own page never answers for its content, as it holds the token.
+  else browser.runtime.onMessage.addListener((raw: unknown, _sender, respond: (reply: unknown) => void) => {
     const message = toPageSchema.safeParse(raw);
     if (!message.success) return;
     switch (message.data.type) {
@@ -69,10 +72,11 @@ export function startOnPage(): void {
     draw = () => {
       if (prefs === undefined) return;
       box.toggleAttribute("data-calm", prefs.reduceMotion);
-      root.render(<App host={host} prefs={prefs} arrive={hello.arrive} onReady={onReady} />);
+      root.render(<App host={host} prefs={prefs} arrive={hello.arrive} onReady={onReady} home={home} />);
     };
     draw();
-    requestIdleCallback(() => void addFonts().catch(() => undefined), { timeout: 1_000 });
+    // The settings page has the fonts already.
+    if (!home) requestIdleCallback(() => void addFonts().catch(() => undefined), { timeout: 1_000 });
   };
   // Without an answer the extension was removed or updated: leave the page alone.
   const ready = start().catch(() => undefined);

@@ -47,6 +47,7 @@ export type PageAction = (typeof PAGE_ACTIONS)[number];
 /** From a web page or an extension page to the background. */
 export const toBackgroundSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("hello") }),
+  z.object({ type: z.literal("build") }),
   z.object({ type: z.literal("fonts") }),
   z.object({ type: z.literal("open-sidebar") }),
   z.object({ type: z.literal("open-settings") }),

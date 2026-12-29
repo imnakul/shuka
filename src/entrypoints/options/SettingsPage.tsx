@@ -3,7 +3,7 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { Corner } from "../../core/messages";
 import { LANGUAGES, type Settings } from "../../core/settings";
 import { IconButton, Select, Switch } from "../../ui/controls";
-import { Shuka } from "../../ui/Shuka";
+import { ShukaHead } from "../../ui/Shuka";
 import { useEverywhere, useSettings } from "../../ui/use-settings";
 import { Connect } from "./Connect";
 
@@ -40,7 +40,7 @@ function Loaded({ settings, change }: { settings: Settings; change: (next: Parti
         )}
       </Section>
       <Section title="How Shuka behaves">
-        <Switch label="Show Shuka in the corner" note="On a page, drag Shuka to carry it to another corner." checked={settings.showShuka} onChange={(event) => change({ showShuka: event.target.checked })} />
+        <Switch label="Show Shuka in the corner" note="Drag Shuka to carry it to another corner, here or on any page." checked={settings.showShuka} onChange={(event) => change({ showShuka: event.target.checked })} />
         <Switch label="Offer help when I select text" checked={settings.selectionBar} onChange={(event) => change({ selectionBar: event.target.checked })} />
         <Switch label="Reduce motion" note="Shuka stops flying and flapping. It also follows your computer's own motion setting." checked={settings.reduceMotion} onChange={(event) => change({ reduceMotion: event.target.checked })} />
         <Select label="Shuka's corner" className="max-w-60" disabled={!settings.showShuka} value={settings.corner} onChange={(event) => change({ corner: event.target.value as Corner })}>
@@ -60,9 +60,9 @@ function Loaded({ settings, change }: { settings: Settings; change: (next: Parti
 export function SettingsPage(): JSX.Element {
   const [settings, change] = useSettings();
   return (
-    <main className="mx-auto grid max-w-page gap-8 px-5 py-10">
+    <main className="mx-auto grid max-w-page gap-8 px-5 pt-10 pb-28">
       <header className="flex items-center gap-4">
-        <Shuka size={80} pose="slightly-right" />
+        <ShukaHead size={56} />
         <div>
           <h1 className="type-brand">Shuka</h1>
           <p className="type-reply text-muted">A little bird. A smarter web.</p>

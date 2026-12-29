@@ -5,7 +5,15 @@ import { Panel } from "../ui/surfaces";
 
 export type MenuAction = "ask" | "summarize" | "declutter" | "sidebar" | "undo-all" | "off" | "settings";
 
-export function Menu({ changes, instant, leaving, onPick }: { changes: number; instant: boolean; leaving: boolean; onPick: (action: MenuAction) => void }): JSX.Element {
+export function Menu({ home, changes, instant, leaving, onPick }: { home: boolean; changes: number; instant: boolean; leaving: boolean; onPick: (action: MenuAction) => void }): JSX.Element {
+  if (home) {
+    return (
+      <Panel aria-label="Shuka's menu" instant={instant} leaving={leaving} className="w-72 p-3">
+        <p className="type-reply px-3 pt-2 pb-3">On a website, I can explain, rewrite and tidy up the page for you.</p>
+        <Row icon={SidebarRight01Icon} onClick={() => onPick("sidebar")}>Open sidebar</Row>
+      </Panel>
+    );
+  }
   return (
     <Panel aria-label="Shuka's menu" instant={instant} leaving={leaving} className="w-72 p-3">
       <Row icon={BubbleChatIcon} onClick={() => onPick("ask")}>Ask or change this page</Row>

@@ -58,6 +58,7 @@ Curves: `ease-out` (.23, 1, .32, 1), `ease-in-out` (.77, 0, .175, 1). Move only 
 - Five drawings, from left to right. Turning steps through them one at a time.
 - Moods: `calm` (blinks), `thinking` (looks up, crest moves), `talking` (beak), `flying`.
 - Flies on arrival, once per browser session, and when carried to another corner (drag it, with either button). It rests only in the four corners; the settings have the same choice for the keyboard.
+- On its own settings page it lives in the corner as on websites, with a short menu. The page's header has only its head, so there is one Shuka.
 - Its eyes and head follow the pointer anywhere on the page. Without a pointer it looks towards the page.
 - Under 32px, use `ShukaHead`. On websites, add `halo` so the tail shows on dark pages.
 - Always decoration: the words next to it carry the meaning.

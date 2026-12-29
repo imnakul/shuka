@@ -1,11 +1,19 @@
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "wxt";
+
+// The running code knows its build, and the file names the newest one. See src/core/refresh.ts.
+const BUILD = Date.now().toString(36);
 
 export default defineConfig({
   srcDir: "src",
   modules: ["@wxt-dev/module-react"],
   imports: false,
-  vite: () => ({ plugins: [tailwindcss()] }),
+  vite: () => ({ plugins: [tailwindcss()], define: { __BUILD__: JSON.stringify(BUILD) } }),
+  hooks: {
+    "build:done": async ({ config }) => { if (config.command === "build") await writeFile(join(config.outDir, "build.txt"), BUILD); },
+  },
   manifest: {
     name: "Shuka",
     description: "A little bird. A smarter web. Your AI companion for smarter browsing.",

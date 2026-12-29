@@ -5,20 +5,12 @@ import { ASK_PORT } from "../core/ask";
 import { taskSchema, toBackgroundSchema, type Reply } from "../core/messages";
 import { toPrompt } from "../core/prompts";
 import { ask, RunnerFailure } from "../core/runner";
-import { loadSettings, onSettings, saveSettings, type PagePrefs, type Settings } from "../core/settings";
+import { BUILD, finishRefresh, refreshIfOld } from "../core/refresh";
+import { loadSettings, onSettings, prefsFor, saveSettings } from "../core/settings";
 import { ALL_SITES, currentTab, hostOf, tellPage, wakePage } from "../core/tabs";
 
 const SCRIPT_ID = "shuka-everywhere";
 const FONTS = ["quicksand-latin", "quicksand-latin-ext", "plus-jakarta-sans-latin", "plus-jakarta-sans-latin-ext"];
-
-const prefsFor = (settings: Settings, host: string | undefined): PagePrefs => ({
-  showShuka: settings.showShuka,
-  corner: settings.corner,
-  selectionBar: settings.selectionBar,
-  reduceMotion: settings.reduceMotion,
-  language: settings.language,
-  off: host !== undefined && settings.offSites.includes(host),
-});
 
 /** Runs Shuka on every page exactly while the user allows it. */
 async function syncEverywhere(): Promise<void> {
@@ -37,11 +29,11 @@ async function wakeOpenTabs(): Promise<void> {
   await Promise.all(tabs.map((tab) => (tab.id === undefined ? undefined : wakePage(tab.id))));
 }
 
-/** Shuka flies in once per browser session, not on every page. */
-async function firstArrival(): Promise<boolean> {
-  const { arrived } = await browser.storage.session.get("arrived");
-  if (arrived === true) return false;
-  await browser.storage.session.set({ arrived: true });
+/** Shuka flies in once per browser session on websites, and once on its own settings. Not on every page. */
+async function firstArrival(where: "arrived" | "arrivedInSettings"): Promise<boolean> {
+  const seen = await browser.storage.session.get(where);
+  if (seen[where] === true) return false;
+  await browser.storage.session.set({ [where]: true });
   return true;
 }
 
@@ -58,10 +50,14 @@ async function fontFiles(): Promise<{ name: string; data: string }[]> {
 }
 
 export default defineBackground(() => {
+  /** Answers being written right now. */
+  let jobs = 0;
+
   browser.runtime.onInstalled.addListener(({ reason }) => {
     // Tabs that were open before an update hold an old Shuka that can't do anything any more.
     void syncEverywhere().then(wakeOpenTabs);
     if (reason === "install") void browser.runtime.openOptionsPage();
+    else void finishRefresh();
   });
   browser.runtime.onStartup.addListener(() => void syncEverywhere());
   browser.permissions.onAdded.addListener(({ origins = [] }) => { if (origins.length > 0) void syncEverywhere().then(wakeOpenTabs); });
@@ -92,9 +88,13 @@ export default defineBackground(() => {
       case "hello":
         void loadSettings().then(async (settings) => {
           const prefs = prefsFor(settings, host);
-          respond({ prefs, arrive: !prefs.off && prefs.showShuka && (await firstArrival()) });
-        });
+          respond({ prefs, arrive: !prefs.off && prefs.showShuka && (await firstArrival(host === undefined ? "arrivedInSettings" : "arrived")) });
+          if (jobs === 0) await refreshIfOld(BUILD);
+        }).catch(() => undefined);
         return true;
+      case "build":
+        respond(BUILD);
+        return;
       case "fonts":
         fontFiles().then(respond, () => respond([]));
         return true;
@@ -117,10 +117,11 @@ export default defineBackground(() => {
   browser.runtime.onConnect.addListener((port) => {
     if (port.name !== ASK_PORT) return;
     const job = new AbortController();
+    jobs += 1;
     // Chrome puts an idle background to sleep after 30 seconds. A long answer counts as idle, so stir now and then.
     const awake = setInterval(() => void browser.runtime.getPlatformInfo(), 20_000);
     const send = (reply: Reply): void => { if (!job.signal.aborted) port.postMessage(reply); };
-    port.onDisconnect.addListener(() => { clearInterval(awake); job.abort(); });
+    port.onDisconnect.addListener(() => { jobs -= 1; clearInterval(awake); job.abort(); });
     port.onMessage.addListener((raw: unknown) => {
       const task = taskSchema.safeParse(raw);
       if (!task.success) return send({ type: "error", code: "bad_task", message: "That was too much to read at once. Try a smaller part." });
