@@ -44,6 +44,7 @@ export function Gallery(): JSX.Element {
       <Group title="Fields">
         <Field label="Token" placeholder="Paste it here" note="From hari-runner." /><Select label="Translate into">{LANGUAGES.map((language) => <option key={language}>{language}</option>)}</Select>
         <Select compact label="AI" className="justify-self-start"><option data-state="ready">Claude Code</option><option data-state="unsure">Command Code (not checked)</option><option data-state="blocked" disabled>Codex (not signed in)</option></Select>
+        <Select label="Model"><option>Usual model (Opus 5.6)</option><option>Sonnet 5.6</option><option data-tag="Free">stealth/crux-alpha</option></Select>
         <SelectLoading label="Model" /><SelectLoading compact label="Model" />
         <div className="w-80 max-w-full"><AskBox label="Ask" placeholder="Ask, or say what to change" busy={false} onSend={nothing} onStop={nothing} /></div>
         <div className="w-80 max-w-full"><AskBox label="Ask" placeholder="Ask a follow-up" busy onSend={nothing} onStop={nothing} /></div>

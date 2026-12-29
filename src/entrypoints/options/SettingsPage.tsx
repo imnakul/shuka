@@ -40,9 +40,9 @@ function Loaded({ settings, change }: { settings: Settings; change: (next: Parti
         )}
       </Section>
       <Section title="How Shuka behaves">
-        <Switch label="Show Shuka in the corner" note="On a page, hold the right mouse button on Shuka to carry it to another corner." checked={settings.showShuka} onChange={(event) => change({ showShuka: event.target.checked })} />
+        <Switch label="Show Shuka in the corner" note="On a page, drag Shuka to carry it to another corner." checked={settings.showShuka} onChange={(event) => change({ showShuka: event.target.checked })} />
         <Switch label="Offer help when I select text" checked={settings.selectionBar} onChange={(event) => change({ selectionBar: event.target.checked })} />
-        <Switch label="Reduce motion" note="Shuka also follows your computer's own motion setting." checked={settings.reduceMotion} onChange={(event) => change({ reduceMotion: event.target.checked })} />
+        <Switch label="Reduce motion" note="Shuka stops flying and flapping. It also follows your computer's own motion setting." checked={settings.reduceMotion} onChange={(event) => change({ reduceMotion: event.target.checked })} />
         <Select label="Shuka's corner" className="max-w-60" disabled={!settings.showShuka} value={settings.corner} onChange={(event) => change({ corner: event.target.value as Corner })}>
           {Object.entries(CORNER_NAMES).map(([corner, name]) => <option key={corner} value={corner}>{name}</option>)}
         </Select>

@@ -33,11 +33,11 @@ export function Launcher({ button, corner, arrive, calm, open, mood, onClick, on
       type="button"
       aria-label={open ? "Close Shuka's menu" : "Shuka"}
       aria-expanded={open}
-      title={isPerched && !open ? "Click for the menu. Hold the right button to move Shuka." : undefined}
+      title={isPerched && !open ? "Click for the menu. Drag to move Shuka." : undefined}
       onClick={(event) => onClick(event.detail === 0)}
       {...handlers}
       className={cn(
-        "group fixed size-16 touch-manipulation rounded-full",
+        "group fixed size-16 touch-none rounded-full select-none",
         PLACE[corner],
         stage === "held" && "cursor-grabbing",
       )}

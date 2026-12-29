@@ -80,7 +80,7 @@ export function AiPicker({ settings, change, providers, compact = false }: AiPic
             setPick({ model, effort: effortsFor(found, model).includes(pick.effort) ? pick.effort : "" });
           }}>
             <option value="">Usual model{usual !== undefined && ` (${usual})`}</option>
-            {found.list.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            {found.list.map(({ id, label, isFree }) => <option key={id} value={id} data-tag={isFree ? "Free" : undefined}>{label}</option>)}
           </Select>
         )}
         {efforts.length > 0 && (

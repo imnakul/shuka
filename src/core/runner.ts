@@ -25,10 +25,10 @@ const providersSchema = z.object({ providers: z.array(providerSchema) });
 export type Provider = { id: string; label: string; state: "ready" | "unsure" | "blocked"; reason?: string; help?: string };
 
 const modelsSchema = z.object({
-  models: z.array(z.object({ id: z.string(), label: z.string().optional(), efforts: z.array(z.string()).default([]) })),
+  models: z.array(z.object({ id: z.string(), label: z.string().optional(), efforts: z.array(z.string()).default([]), free: z.boolean().default(false), usual: z.boolean().default(false) })),
   model: z.string().nullish(),
 });
-export type Model = { id: string; label: string; efforts: string[] };
+export type Model = { id: string; label: string; efforts: string[]; isFree: boolean };
 /** `usual` is the model used when none is chosen, if hari-runner knows it. */
 export type Models = { list: Model[]; usual?: string };
 const startupSchema = z.object({ enabled: z.boolean() });
@@ -106,7 +106,8 @@ async function readIfThere<T>(connection: Connection, path: string, schema: z.Zo
 export async function listModels(connection: Connection, provider: string): Promise<Models | undefined> {
   const found = await readIfThere(connection, `/v1/providers/${encodeURIComponent(provider)}/models`, modelsSchema);
   if (found === undefined) return undefined;
-  return { list: found.models.map(({ id, label, efforts }) => ({ id, label: label ?? id, efforts })), ...(found.model ? { usual: found.model } : {}) };
+  const usual = found.model ?? found.models.find((model) => model.usual)?.id;
+  return { list: found.models.map(({ id, label, efforts, free }) => ({ id, label: label ?? id, efforts, isFree: free })), ...(usual ? { usual } : {}) };
 }
 
 /** Whether hari-runner starts when the user signs in to the computer, or `undefined` when it can't do that. */

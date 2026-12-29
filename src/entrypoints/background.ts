@@ -32,6 +32,7 @@ async function syncEverywhere(): Promise<void> {
 }
 
 async function wakeOpenTabs(): Promise<void> {
+  if (!(await browser.permissions.contains(ALL_SITES))) return;
   const tabs = await browser.tabs.query({ url: ALL_SITES.origins, discarded: false });
   await Promise.all(tabs.map((tab) => (tab.id === undefined ? undefined : wakePage(tab.id))));
 }
@@ -58,7 +59,8 @@ async function fontFiles(): Promise<{ name: string; data: string }[]> {
 
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(({ reason }) => {
-    void syncEverywhere();
+    // Tabs that were open before an update hold an old Shuka that can't do anything any more.
+    void syncEverywhere().then(wakeOpenTabs);
     if (reason === "install") void browser.runtime.openOptionsPage();
   });
   browser.runtime.onStartup.addListener(() => void syncEverywhere());

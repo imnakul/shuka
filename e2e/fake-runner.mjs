@@ -29,7 +29,7 @@ export async function startFakeRunner() {
       if (request.url === "/v1/stop") { json(response, { ok: true }); state.stopped = true; return; }
       if (request.url === "/v1/startup") { if (request.method === "PATCH") state.startup = JSON.parse(body).enabled; return json(response, { enabled: state.startup }); }
       if (request.url === "/v1/providers/claude/models") return json(response, { models: state.models.map((id) => ({ id, label: id === "opus" ? "Opus" : "Haiku", efforts: id === "opus" ? ["low", "high", "xhigh"] : [] })), model: null, effort: null });
-      if (request.url === "/v1/providers/gemini/models") return json(response, { models: [{ id: "gemini-helium", label: "Gemini Helium", efforts: [] }], model: null, effort: null });
+      if (request.url === "/v1/providers/gemini/models") return json(response, { models: [{ id: "gemini-helium", label: "Gemini Helium", efforts: [] }, { id: "stealth/crux-alpha:free", label: "stealth/crux-alpha", efforts: [], free: true }], model: null, effort: null });
       if (state.mode === "limit") return fail(response, 429, "limit_reached", "Claude reached its limit.");
       const asked = JSON.parse(body);
       state.asked.push({ ...asked, origin: request.headers.origin });

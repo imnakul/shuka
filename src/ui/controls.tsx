@@ -9,12 +9,12 @@ export function Icon({ icon, size = 20, strokeWidth = 1.8, className }: { icon: 
 
 /** Something is on its way. Always next to words that say what. With less motion it fades instead of turning. */
 export function Spinner({ size = 18 }: { size?: number }): JSX.Element {
-  return <Icon icon={Loading03Icon} size={size} strokeWidth={2} className="animate-spin-fast calm:animate-pulse" />;
+  return <Icon icon={Loading03Icon} size={size} strokeWidth={2} className="animate-spin-fast calm:animate-spin-calm" />;
 }
 
 /** Stands where text will be. */
 export function Bar({ className }: { className?: string }): JSX.Element {
-  return <span aria-hidden="true" className={cn("block h-3 animate-pulse rounded-full bg-sprout calm:animate-none", className)} />;
+  return <span aria-hidden="true" className={cn("block h-3 animate-pulse rounded-full bg-sprout", className)} />;
 }
 
 const PRESS = "transition-[transform,background-color,color] duration-150 ease-out active:scale-96 calm:active:scale-100";

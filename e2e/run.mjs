@@ -71,7 +71,7 @@ await step("arrives once, by flying", async () => {
   await wait(400);
   await shot(tab, "arrived");
 });
-await step("carried with the right button, it flies to the nearest corner and stays there", async () => {
+await step("carried with either button, it flies to the nearest corner and stays there", async () => {
   const [width, height] = await tab.run("[document.documentElement.clientWidth, innerHeight]");
   const spot = () => tab.inShuka(`(() => { const r = root.querySelector("button").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
   const mood = (name) => tab.until(name, () => tab.inShuka(`!!root.querySelector("button [data-mood=${name}]")`));
@@ -80,15 +80,17 @@ await step("carried with the right button, it flies to the nearest corner and st
   const middle = { x: width / 2, y: height / 2 };
   for (const [name, dx, dy, cx, cy] of [["top-left", -90, -90, 48, 48], ["top-right", 90, -90, width - 48, 48], ["bottom-left", -90, 90, 48, height - 48], ["bottom-right", 90, 90, width - 48, height - 48]]) {
     const to = { x: middle.x + dx, y: middle.y + dy };
-    await tab.carry(...(await spot()), to.x, to.y);
+    const button = name.startsWith("top") ? "left" : "right";
+    await tab.carry(...(await spot()), to.x, to.y, button);
     await wait(250);
     await mood("flying");
     const held = await spot();
     assert.ok(Math.hypot(held[0] - to.x, held[1] - to.y) < 6, `${name}: held at ${held}, pointer at ${to.x},${to.y}`);
     if (name === "top-left") await shot(tab, "carried");
-    await tab.letGo(to.x, to.y);
+    await tab.letGo(to.x, to.y, button);
     await mood("calm");
     await wait(350);
+    assert.equal(await tab.inShuka(`!!root.querySelector("section")`), false, `${name}: letting go opened the menu`);
     const rest = await spot();
     assert.ok(Math.hypot(rest[0] - cx, rest[1] - cy) < 4, `${name}: rests at ${rest}`);
     await tab.press("Shuka");
@@ -464,6 +466,31 @@ await step("shows that it's checking, and what an older hari-runner can't do", a
   await options.run(`(() => { const s = document.querySelector("select"); s.value = "default"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
   await wait(300);
 });
+await step("marks free models at the right end, and the loader always turns", async () => {
+  const angle = () => options.run(`getComputedStyle(document.querySelector("svg[class*=animate-spin]")).transform`);
+  for (const value of ["no-preference", "reduce"]) {
+    await options.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+    runner.state.slow = 1500;
+    await options.call("Page.reload");
+    await text(options, "Looking for your AI");
+    const before = await angle();
+    await wait(200);
+    assert.notEqual(await angle(), before, `the loader stands still with ${value}`);
+    runner.state.slow = 0;
+    await text(options, "Your AI is connected");
+  }
+  await options.call("Emulation.setEmulatedMedia", { features: [] });
+  await options.run(`(() => { const s = document.querySelector("select"); s.value = "gemini"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await options.until("the models", async () => (await choices(options, "Model"))?.length === 3);
+  const [x, y] = await options.run(`(() => { const s = document.querySelectorAll("select")[1]; s.scrollIntoView({ block: "center" }); const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  await options.click(x, y);
+  await wait(300);
+  assert.equal(await options.run(`getComputedStyle(document.querySelector("option[data-tag]"), "::after").content`), '"Free"');
+  await shot(options, "dropdown-free");
+  await options.key("Escape", { windowsVirtualKeyCode: 27 });
+  await options.run(`(() => { const s = document.querySelector("select"); s.value = "default"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await wait(300);
+});
 await step("adds another Claude account", async () => {
   await options.run(`[...document.querySelectorAll("button")].find((b) => b.textContent.includes("Add another Claude")).click()`);
   await options.until("the field", () => options.run(`document.activeElement.maxLength === 30`));
@@ -523,6 +550,17 @@ await step("settings stay still when the scrollbar comes and goes", async () => 
 await step("no errors in any page", async () => {
   // The browser logs wrong tokens, limits and the connection check (404 on purpose, see listProviders; models and startup in older versions). Nothing else may appear.
   assert.deepEqual([options, tab, side, popup, gallery].flatMap(({ problems }) => problems).filter((line) => !/40[13]|429|favicon|404 .*\/v1\/(providers(\/gemini\/models)?|startup)$|ERR_(CONNECTION|EMPTY)/.test(line)), []);
+});
+await step("a tab that was open before an update gets a working Shuka", async () => {
+  await tab.call("Page.bringToFront");
+  await options.run("void chrome.runtime.reload()").catch(() => undefined);
+  await wait(1_500);
+  await tab.until("the new Shuka", () => tab.inShuka(`!!root.querySelector("[data-mood=calm]")`));
+  assert.equal(await tab.run(`document.querySelectorAll("shuka-buddy").length`), 1);
+  await tab.press("Shuka");
+  await tab.sees("Summarize page");
+  await tab.press("Close Shuka's menu");
+  await tab.gone("section");
 });
 
 await browser.close();

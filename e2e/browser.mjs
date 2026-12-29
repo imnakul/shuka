@@ -54,7 +54,7 @@ export async function openBrowser(extension, change) {
     };
     /** Runs in Shuka's own world, where `root` is its closed shadow root. */
     const inShuka = async (expression) => {
-      const context = contexts.find(({ origin }) => origin === `chrome-extension://${extensionId}`);
+      const context = contexts.findLast(({ origin }) => origin === `chrome-extension://${extensionId}`);
       if (context === undefined) return undefined;
       return run(`(() => { const host = document.querySelector("shuka-buddy"); const root = host && chrome.dom.openOrClosedShadowRoot(host); return root ? (${expression}) : undefined; })()`, context.id);
     };
@@ -69,13 +69,13 @@ export async function openBrowser(extension, change) {
     };
     const mouse = (type, x, y, more = {}) => call("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1, ...more });
     const click = async (x, y) => { await call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
-    const right = (type, x, y) => mouse(type, x, y, { button: "right", buttons: type === "mouseReleased" ? 0 : 2 });
-    /** Picks something up with the right button and moves it there, without letting go. */
-    const carry = async (x1, y1, x2, y2, steps = 12) => {
-      await right("mousePressed", x1, y1);
-      for (let step = 1; step <= steps; step += 1) { await right("mouseMoved", x1 + ((x2 - x1) * step) / steps, y1 + ((y2 - y1) * step) / steps); await wait(16); }
+    const press = (button, type, x, y) => mouse(type, x, y, { button, buttons: type === "mouseReleased" ? 0 : button === "right" ? 2 : 1 });
+    /** Picks something up and moves it there, without letting go. */
+    const carry = async (x1, y1, x2, y2, button = "left", steps = 12) => {
+      await press(button, "mousePressed", x1, y1);
+      for (let step = 1; step <= steps; step += 1) { await press(button, "mouseMoved", x1 + ((x2 - x1) * step) / steps, y1 + ((y2 - y1) * step) / steps); await wait(16); }
     };
-    const letGo = (x, y) => right("mouseReleased", x, y);
+    const letGo = (x, y, button = "left") => press(button, "mouseReleased", x, y);
     const drag = async (x1, y1, x2, y2) => {
       await mouse("mousePressed", x1, y1);
       for (let step = 1; step <= 5; step += 1) await mouse("mouseMoved", x1 + ((x2 - x1) * step) / 5, y1 + ((y2 - y1) * step) / 5);

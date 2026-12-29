@@ -53,7 +53,11 @@ describe("hari-runner's switches and models", () => {
   });
   it("reads the models and the usual one", async () => {
     answer(JSON.stringify({ models: [{ id: "opus", label: "Opus", efforts: ["low"] }, { id: "haiku" }], model: "opus", effort: null }));
-    await expect(listModels(connection, "claude")).resolves.toEqual({ usual: "opus", list: [{ id: "opus", label: "Opus", efforts: ["low"] }, { id: "haiku", label: "haiku", efforts: [] }] });
+    await expect(listModels(connection, "claude")).resolves.toEqual({ usual: "opus", list: [{ id: "opus", label: "Opus", efforts: ["low"], isFree: false }, { id: "haiku", label: "haiku", efforts: [], isFree: false }] });
+  });
+  it("reads which models are free, and the AI's own usual one", async () => {
+    answer(JSON.stringify({ models: [{ id: "a:free", label: "a", free: true }, { id: "b", label: "B 5.6", usual: true }], model: null, effort: null }));
+    await expect(listModels(connection, "claude")).resolves.toEqual({ usual: "b", list: [{ id: "a:free", label: "a", efforts: [], isFree: true }, { id: "b", label: "B 5.6", efforts: [], isFree: false }] });
   });
   it("waits until hari-runner is really gone", async () => {
     const calls = vi.fn().mockResolvedValueOnce(new Response("{}")).mockResolvedValueOnce(new Response("{}")).mockRejectedValue(new TypeError("Failed to fetch"));
